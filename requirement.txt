@@ -1,0 +1,9 @@
+flask
+pandas
+networkx
+matplotlib
+seaborn
+requests
+jinja2
+openpyxl
+pyvis

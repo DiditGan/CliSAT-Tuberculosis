@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overview Data - Preprocessing</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, sans-serif; padding: 30px 0; }
+        .overview-container { max-width: 1000px; margin: 0 auto; }
+        .card-custom { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; background: #fff; }
+        .card-header-custom { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 25px; text-align: center; }
+        
+        .stat-box { padding: 20px; border-radius: 15px; text-align: center; transition: all 0.3s ease; border: 1px solid #eee; height: 100%; }
+        .stat-box:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+        .box-raw { background-color: #f8f9fa; border-left: 5px solid #6c757d; }
+        .box-dup { background-color: #fff5f5; border-left: 5px solid #dc3545; color: #dc3545; }
+        .box-clean { background-color: #f0fdf4; border-left: 5px solid #198754; color: #198754; }
+        
+        .stat-num { font-size: 2.8rem; font-weight: 800; margin: 10px 0 0 0; }
+        .stat-title { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; opacity: 0.8; }
+        
+        .btn-next { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border: none; padding: 15px; border-radius: 10px; font-weight: bold; font-size: 1.1rem; transition: 0.3s; }
+        .btn-next:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4); color: white; }
+    </style>
+</head>
+<body>
+    <div class="container overview-container">
+        <div class="card-custom">
+            <div class="card-header-custom">
+                <h3 class="fw-bold mb-1"><i class="bi bi-funnel-fill me-2"></i>Hasil Preprocessing Awal</h3>
+                <p class="mb-0 opacity-75">Tahap: Data Selection & Deduplication</p>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="stat-box box-raw">
+                            <div class="stat-title text-muted">Total Data Awal</div>
+                            <div class="stat-num text-dark">{{ data.total_raw }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-box box-dup">
+                            <div class="stat-title">Duplikat Dihapus</div>
+                            <div class="stat-num">{{ data.duplicates_removed }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-box box-clean">
+                            <div class="stat-title">Protein Unik (Siap)</div>
+                            <div class="stat-num">{{ data.total_clean }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-primary border-bottom pb-2 mb-3"><i class="bi bi-table me-2"></i>Tabel Data Mentah / Asli</h5>
+                <div class="table-responsive mb-5 border rounded p-2 bg-light">
+                    <table class="table table-striped table-hover table-bordered datatable align-middle" style="width:100%; font-size: 0.9rem;">
+                        <thead class="table-dark">
+                            <tr>
+                                {% for header in data.raw_headers %}
+                                <th>{{ header }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in data.raw_rows %}
+                            <tr>
+                                {% for cell in row %}
+                                <td>{{ cell }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <h5 class="fw-bold text-success border-bottom pb-2 mb-3"><i class="bi bi-check-circle-fill me-2"></i>Daftar Protein Unik (Hasil Selection)</h5>
+                <div class="mb-5">
+                    <textarea class="form-control bg-light text-success fw-semibold shadow-sm" rows="4" readonly style="border-radius: 12px; font-family: monospace;">{{ ', '.join(data.clean_proteins_list) }}</textarea>
+                </div>
+
+                <div class="d-flex flex-column gap-3 mt-4">
+                    <form action="/build_network" method="POST" class="m-0">
+                        <input type="hidden" name="clean_proteins" value="{{ ','.join(data.clean_proteins_list) }}">
+                        <button type="submit" class="btn-next w-100 shadow-sm">
+                            <i class="bi bi-diagram-3-fill me-2"></i>Lanjutkan ke Konstruksi Jaringan (STRING API)
+                        </button>
+                    </form>
+                    <a href="/" class="btn btn-light border text-secondary w-100 py-3 fw-bold" style="border-radius: 10px;">
+                        <i class="bi bi-arrow-left me-2"></i>Batal & Kembali ke Awal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('.datatable').DataTable({
+                "pageLength": 5, // Tampilkan 5 baris data per halaman agar rapi
+                "lengthMenu": [5, 10, 25, 50],
+                "language": {
+                    "search": "Cari Data:",
+                    "lengthMenu": "Tampilkan _MENU_ data",
+                    "info": "Menampilkan _START_ - _END_ dari total _TOTAL_ data",
+                    "emptyTable": "Tidak ada data yang tersedia",
+                    "paginate": { "next": "Maju", "previous": "Mundur" }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

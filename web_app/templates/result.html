@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasbor Hasil Komparasi - CliSAT</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        /* IMPLEMENTASI WARNA 60-30-10 */
+        :root {
+            --color-60-bg: #f4f7f6; /* 60% Dominan */
+            --color-60-card: #ffffff;
+            --color-30-main: #1e3c72; /* 30% Sekunder */
+            --color-10-accent: #e63946; /* 10% Aksen */
+        }
+        body { background-color: var(--color-60-bg); font-family: 'Segoe UI', Tahoma, sans-serif; color: #333; }
+        .hero-header { background-color: var(--color-30-main); color: white; padding: 30px 20px; text-align: center; }
+        
+        /* TABS */
+        .nav-tabs { border-bottom: 2px solid var(--color-30-main); }
+        .nav-tabs .nav-link { font-weight: bold; color: var(--color-30-main); border: none; border-radius: 10px 10px 0 0; margin-right: 5px; background: #e9ecef;}
+        .nav-tabs .nav-link.active { color: white; background-color: var(--color-30-main); border: none; }
+        
+        /* CARDS & BUTTONS */
+        .card-custom { background: var(--color-60-card); border: none; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .btn-accent { background-color: var(--color-10-accent); color: white; border: none; }
+        .btn-accent:hover { background-color: #c42d39; color: white; }
+        .text-accent { color: var(--color-10-accent) !important; }
+        .text-main { color: var(--color-30-main) !important; }
+        
+        /* GRAPH CONTAINERS (Revisi 2) */
+        .graph-container { width: 100%; height: 600px; border: 2px solid #e9ecef; border-radius: 10px; overflow: hidden; background: #fff; }
+        .img-string { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+    </style>
+</head>
+<body>
+    <div class="hero-header mb-4">
+        <h2><i class="bi bi-diagram-3-fill me-2"></i>Dasbor Hasil Komparasi CliSAT</h2>
+        <p class="mb-0 text-white-50">Identifikasi Maximum Clique pada Jaringan Interaksi Protein TBC</p>
+    </div>
+
+    <div class="container-fluid px-4 mb-5">
+        <ul class="nav nav-tabs nav-fill mb-4 shadow-sm" id="resultTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#preview" type="button"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Preview Data Input</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#overview" type="button"><i class="bi bi-bar-chart-line me-1"></i> Overview Komparasi</button>
+            </li>
+            {% for label in ['Medium', 'High', 'Highest'] %}
+            {% if label in results %}
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#{{ label }}" type="button">Skenario {{ label }}</button>
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+
+        <div class="tab-content">
+            
+            <div class="tab-pane fade show active" id="preview">
+                <div class="card card-custom p-4">
+                    <h4 class="fw-bold text-main border-bottom pb-2 mb-4">Preview Data Interaksi (Sumber: STRING DB)</h4>
+                    <p class="text-muted">Berikut adalah cuplikan raw data jaringan protein yang menjadi dasar perhitungan algoritma CliSAT.</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover datatable" style="width:100%">
+                            <thead class="table-light text-main">
+                                <tr><th>Protein A (Node 1)</th><th>Protein B (Node 2)</th><th>Combined Score</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for row in preview_data %}
+                                <tr>
+                                    <td class="fw-bold">{{ row['#node1'] }}</td>
+                                    <td class="fw-bold">{{ row['node2'] }}</td>
+                                    <td>{{ row['combined_score'] }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="overview">
+                <div class="row">
+                    <div class="col-12 mb-4">
+                        <div class="card card-custom p-4">
+                            <h4 class="fw-bold text-main border-bottom pb-2 mb-3">Tabel Komparasi Performa Komputasi</h4>
+                            <div class="table-responsive">
+                                <table class="table table-striped text-center align-middle">
+                                    <thead style="background-color: var(--color-30-main); color: white;">
+                                        <tr>
+                                            <th>Skenario</th><th>Confidence Score</th><th>Total Nodes</th>
+                                            <th>Total Edges</th><th>Ukuran Max Clique</th><th>Waktu (Detik)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for c in comparison %}
+                                        <tr>
+                                            <td class="fw-bold text-main">{{ c.label }}</td><td>{{ c.thresh }}</td>
+                                            <td>{{ c.nodes }}</td><td>{{ c.edges }}</td>
+                                            <td class="fw-bold text-accent fs-5">{{ c.size }}</td><td class="fw-bold">{{ c.time }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card card-custom p-3 text-center">
+                            <h6 class="fw-bold text-main">Distribusi Interaksi Jaringan Asli</h6>
+                            <img src="{{ url_for('static', filename=dist_plot) }}" class="img-fluid rounded">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card card-custom p-3 text-center">
+                            <h6 class="fw-bold text-main">Grafik Perbandingan Waktu Eksekusi</h6>
+                            <img src="{{ url_for('static', filename=time_plot) }}" class="img-fluid rounded">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% for label, data in results.items() %}
+            <div class="tab-pane fade" id="{{ label }}">
+                
+                <div class="row text-center mb-4">
+                    <div class="col-md-3">
+                        <div class="card card-custom p-3">
+                            <div class="text-muted small fw-bold">Threshold</div>
+                            <div class="fs-4 fw-bold text-main">{{ data.threshold }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card card-custom p-3">
+                            <div class="text-muted small fw-bold">Total Protein (Node)</div>
+                            <div class="fs-4 fw-bold text-main">{{ data.nodes }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card card-custom p-3 border-start border-4 border-danger">
+                            <div class="text-muted small fw-bold">Maximum Clique Ditemukan</div>
+                            <div class="fs-4 fw-bold text-accent">{{ data.clique_size }} Protein</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card card-custom p-3">
+                            <div class="text-muted small fw-bold">Waktu Komputasi</div>
+                            <div class="fs-4 fw-bold text-danger">{{ data.time }} s</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-xl-6 mb-4">
+                        <div class="card card-custom p-3 h-100">
+                            <h5 class="fw-bold text-main mb-3"><i class="bi bi-globe me-2"></i>Jaringan STRING DB (Awal)</h5>
+                            <div class="graph-container">
+                                <img src="{{ data.string_image }}" class="img-string" data-bs-toggle="modal" data-bs-target="#zoom-string-{{label}}" title="Klik untuk Zoom Layar Penuh">
+                            </div>
+                            <div class="mt-3">
+                                <a href="{{ data.string_image }}" target="_blank" class="btn btn-outline-secondary w-100"><i class="bi bi-download"></i> Unduh Gambar STRING</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-6 mb-4">
+                        <div class="card card-custom p-3 h-100">
+                            <h5 class="fw-bold text-accent mb-3"><i class="bi bi-node-plus-fill me-2"></i>Hasil Target CliSAT (Interaktif)</h5>
+                            <div class="graph-container">
+                                <iframe src="{{ url_for('static', filename=data.interactive_graph) }}" width="100%" height="100%" frameborder="0"></iframe>
+                            </div>
+                            <div class="mt-3">
+                                <p class="small text-muted mb-2"><i class="bi bi-info-circle"></i> Gunakan <i>scroll mouse</i> untuk Zoom. Klik dan tahan pada node untuk menggeser protein (merah = target obat).</p>
+                                <a href="/static/dimacs/graph_{{label}}.clq" download class="btn btn-accent w-100 fw-bold"><i class="bi bi-filetype-txt me-1"></i> Unduh File DIMACS (.clq)</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-custom p-4 mb-4">
+                    <h6 class="fw-bold text-main">Daftar Anggota Protein Target:</h6>
+                    <textarea class="form-control bg-light text-accent fw-bold" rows="2" readonly style="font-family: monospace; font-size: 1.1rem;">{{ ', '.join(data.clique_members) }}</textarea>
+                </div>
+
+                <div class="modal fade" id="zoom-string-{{label}}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-fullscreen p-4">
+                        <div class="modal-content bg-dark">
+                            <div class="modal-header border-secondary">
+                                <h5 class="modal-title text-white">Zoom Jaringan STRING</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <img src="{{ data.string_image }}" class="img-fluid bg-white rounded" style="max-height: 90vh;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4 mb-5">
+            <a href="/" class="btn btn-outline-dark btn-lg px-5 shadow-sm"><i class="bi bi-arrow-repeat me-2"></i>Mulai Analisis Baru</a>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('.datatable').DataTable({"pageLength": 10});
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Analisis TBC - CliSAT</title>
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; padding: 0; }
+        .hero-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 40px 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .hero-header h1 { margin: 0; font-size: 2.5rem; }
+        .hero-header p { opacity: 0.8; font-size: 1.1rem; margin-top: 10px; }
+        
+        .container { max-width: 800px; margin: -30px auto 50px auto; padding: 0 20px; }
+        .main-card { background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 30px; }
+        .main-card h3 { text-align: center; color: #333; margin-top: 0; margin-bottom: 25px; }
+
+        /* Styling Tab */
+        .tab-container { display: flex; justify-content: space-between; margin-bottom: 25px; background: #f8f9fa; border-radius: 10px; padding: 5px; }
+        .tab-btn { flex: 1; padding: 12px; text-align: center; background: none; border: none; font-size: 1rem; font-weight: bold; color: #555; cursor: pointer; border-radius: 8px; transition: 0.3s; }
+        .tab-btn.active { background: #2a5298; color: white; box-shadow: 0 4px 10px rgba(42,82,152,0.3); }
+        .tab-btn:hover:not(.active) { background: #e9ecef; }
+
+        /* Styling Form */
+        .tab-content { display: none; background: #fdfdfd; border: 1px solid #eee; padding: 25px; border-radius: 10px; }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: #333; }
+        .form-control { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+        .form-text { font-size: 0.85rem; color: #777; margin-top: 5px; display: block; }
+
+        /* Styling Button */
+        .btn-submit { width: 100%; background: #28a745; color: white; border: none; padding: 15px; font-size: 1.1rem; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-submit:hover { background: #218838; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(40,167,69,0.3); }
+    </style>
+</head>
+<body>
+
+    <div class="hero-header">
+        <h1>CliSAT-TBC Analyzer</h1>
+        <p>Identifikasi Target Obat Tuberkulosis berbasis Maximum Clique</p>
+    </div>
+
+    <div class="container">
+        <div class="main-card">
+            <h3>Pilih Metode Input Protein</h3>
+            
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="openTab('excel')">Upload Excel</button>
+                <button class="tab-btn" onclick="openTab('text')">Input Manual</button>
+                <button class="tab-btn" onclick="openTab('uniprot')">Cari via UniProt</button>
+            </div>
+
+            <div id="excel" class="tab-content active">
+                <form action="/process_input" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="input_type" value="excel">
+                    <div class="form-group">
+                        <label>Unggah File Daftar Protein (.xlsx / .xls)</label>
+                        <input type="file" name="file" class="form-control" accept=".xlsx, .xls" required>
+                        <span class="form-text">*Pastikan file memiliki satu kolom berisi nama/ID protein.</span>
+                    </div>
+                    <button type="submit" class="btn-submit">Mulai Preprocessing Data</button>
+                </form>
+            </div>
+
+            <div id="text" class="tab-content">
+                <form action="/process_input" method="POST">
+                    <input type="hidden" name="input_type" value="text">
+                    <div class="form-group">
+                        <label>Daftar Protein (Pisahkan dengan koma/spasi)</label>
+                        <textarea name="protein_text" class="form-control" rows="4" placeholder="Contoh: IFNG, STAT1, JAK1, TNF, IL10" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">Mulai Preprocessing Data</button>
+                </form>
+            </div>
+
+            <div id="uniprot" class="tab-content">
+                <form action="/process_input" method="POST">
+                    <input type="hidden" name="input_type" value="uniprot">
+                    <div class="form-group">
+                        <label>Kata Kunci Pencarian Penyakit (UniProt)</label>
+                        <input type="text" name="uniprot_query" class="form-control" placeholder="Contoh: Tuberculosis OR Macrophage" required>
+                        <span class="form-text">*Sistem akan menarik 50 protein teratas dari UniProt.</span>
+                    </div>
+                    <button type="submit" class="btn-submit">Tarik Data & Mulai Preprocessing</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function openTab(tabId) {
+            // Sembunyikan semua tab content
+            var contents = document.getElementsByClassName("tab-content");
+            for (var i = 0; i < contents.length; i++) {
+                contents[i].classList.remove("active");
+            }
+            // Hapus class active dari semua tombol
+            var btns = document.getElementsByClassName("tab-btn");
+            for (var i = 0; i < btns.length; i++) {
+                btns[i].classList.remove("active");
+            }
+            // Tampilkan yang dipilih
+            document.getElementById(tabId).classList.add("active");
+            event.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>

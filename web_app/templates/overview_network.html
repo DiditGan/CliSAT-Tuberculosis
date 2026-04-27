@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konstruksi Jaringan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, sans-serif; padding: 40px 0; }
+        .card-custom { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); background: #fff; }
+        .card-header-custom { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 25px; text-align: center; border-radius: 15px 15px 0 0;}
+        .stat-card { border-radius: 12px; border: 1px solid #eaeaea; transition: 0.3s; }
+        .stat-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.08); transform: translateY(-5px); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card-custom">
+            <div class="card-header-custom">
+                <h3 class="fw-bold mb-1"><i class="bi bi-diagram-3-fill me-2"></i>Konstruksi & Filtering Jaringan</h3>
+                <p class="mb-0 opacity-75">Hasil penarikan dari STRING DB API dibagi berdasarkan 3 Confidence Score</p>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div class="row g-4 justify-content-center mb-5">
+                    {% for s in stats %}
+                    <div class="col-md-4">
+                        <div class="card text-center h-100 stat-card">
+                            <div class="card-body p-4">
+                                <span class="badge bg-{% if s.score == 0.4 %}warning text-dark{% elif s.score == 0.7 %}success{% else %}danger{% endif %} fs-6 mb-3 px-3 py-2 rounded-pill">{{ s.label }} ({{ s.score }})</span>
+                                <hr>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted fw-semibold">Total Protein (Nodes)</span>
+                                    <strong class="text-primary fs-5">{{ s.nodes }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between mb-4">
+                                    <span class="text-muted fw-semibold">Interaksi (Edges)</span>
+                                    <strong class="text-danger fs-5">{{ s.edges }}</strong>
+                                </div>
+                                <button class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#modal-string-{{ s.label }}">
+                                    <i class="bi bi-zoom-in me-1"></i> Preview Jaringan STRING
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="modal-string-{{ s.label }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-xl modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header text-bg-dark">
+                                    <h5 class="modal-title">Jaringan PPI STRING DB - {{ s.label }} ({{ s.score }})</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body text-center bg-light">
+                                    <img src="{{ s.string_image }}" class="img-fluid border shadow-sm rounded" alt="STRING Network">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="alert alert-info border-0 shadow-sm mb-4" role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i><strong>Catatan Sistem:</strong> Data jaringan berhasil diunduh dan difilter. Tahap selanjutnya adalah mengeksekusi algoritma <strong>CliSAT (Branch-and-Bound)</strong> pada ketiga jaringan ini secara paralel untuk mencari <em>Maximum Clique</em> dan mengonversinya ke format DIMACS.
+                </div>
+
+                <form action="/run_clisat" method="POST">
+                    <input type="hidden" name="temp_file" value="{{ temp_file }}">
+                    <button type="submit" class="btn btn-danger btn-lg w-100 fw-bold shadow">
+                        <i class="bi bi-cpu-fill me-2"></i>Eksekusi Pemodelan CliSAT & Konversi DIMACS
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
