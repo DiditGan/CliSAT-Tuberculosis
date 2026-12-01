@@ -50,7 +50,8 @@ class CliSATSolver:
             v = sorted_candidates.pop(0)
 
             # Pruning 3: Look-ahead check
-            if len(current_clique) + color_map[v] <= self.lb:
+            # Ditambah + 1 karena color_map bersifat 0-based index
+            if len(current_clique) + color_map[v] + 1 <= self.lb:
                 break
 
             new_clique = current_clique + [v]

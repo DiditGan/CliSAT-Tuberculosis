@@ -1,11 +1,11 @@
 ========================================================================
 APLIKASI ANALISIS JARINGAN INTERAKSI PROTEIN (PPI) MENGGUNAKAN 
-ALGORITMA CLISAT UNTUK PENEMUAN TARGET OBAT TUBERKULOSIS
+ALGORITMA CLISAT UNTUK PENEMUAN TARGET PROTEIN INTI TUBERKULOSIS
 ========================================================================
 
-Author  : [NAMA ABANG]
-NIM     : [NIM ABANG]
-Kampus  : [NAMA KAMPUS]
+Author  : Yedhit Trisakti Tamma
+NIM     : 123220160
+Kampus  : Universitas Pembangunan Nasional "Veteran" Yogyakarta
 Tahun   : 2026
 
 ========================================================================
@@ -18,43 +18,13 @@ Sistem ini berfungsi untuk:
 1. Mengambil data interaksi protein dari STRING DB (via File atau API).
 2. Membangun graf jaringan dan mencari "Maximum Clique" (kelompok protein 
    yang saling terhubung kuat) menggunakan Algoritma CliSAT.
-3. Menampilkan visualisasi jaringan dan evaluasi biologis (Enrichment Analysis).
+3. Menampilkan visualisasi jaringan dan evaluasi hasil.
 
-Tujuannya adalah membantu peneliti menemukan kandidat target obat yang 
-potensial untuk penyakit Tuberkulosis (TBC).
-
-========================================================================
-2. STRUKTUR FOLDER & FILE
-========================================================================
-Berikut adalah penjelasan isi dari setiap folder dalam proyek ini:
-
-[TBC_CliSAT_Project/]        <-- Folder Utama
- │
- ├── [data/]                 <-- Tempat penyimpanan data mentah
- │    └── string_interactions.tsv  (Contoh dataset)
- │
- ├── [modules/]              <-- Pustaka (Library) Algoritma Utama
- │    ├── clisat.py          <-- Implementasi Algoritma CliSAT (Branch & Bound)
- │    ├── api_string.py      <-- Modul koneksi ke API STRING DB
- │    └── utils.py           <-- Fungsi bantuan (visualisasi lokal, dll)
- │
- ├── [notebooks/]            <-- Dokumen Eksperimen Data Science
- │    ├── 1_Data_Prep.ipynb  <-- Pembersihan Data
- │    ├── 2_Modeling.ipynb   <-- Uji Coba Algoritma
- │    └── 3_Evaluation.ipynb <-- Evaluasi Performa & Biologis
- │
- ├── [web_app/]              <-- Source Code Aplikasi Web (Flask)
- │    ├── app.py             <-- Server Utama (Backend)
- │    ├── templates/         <-- File HTML (Tampilan Website)
- │    │    ├── index.html    (Halaman Depan/Input)
- │    │    └── result.html   (Halaman Hasil Analisis)
- │    └── static/            <-- Penyimpanan Gambar Hasil & CSS
- │
- ├── requirement.txt        <-- Daftar library Python yang dibutuhkan
- └── README.txt              <-- File panduan ini
+Tujuannya adalah membantu peneliti menemukan kandidat target protein inti 
+untuk penyakit Tuberkulosis (TBC).
 
 ========================================================================
-3. PERSYARATAN SISTEM (SYSTEM REQUIREMENTS)
+2. PERSYARATAN SISTEM (SYSTEM REQUIREMENTS)
 ========================================================================
 Sebelum menjalankan program, pastikan komputer memiliki:
 - Python versi 3.8 atau terbaru.
@@ -67,6 +37,7 @@ Library Python yang Wajib Diinstall:
 - matplotlib
 - seaborn
 - requests
+- dll sesuai dengan isi file requirement.txt
 
 Cara Install Library:
 Buka Terminal / Command Prompt, lalu ketik:
@@ -81,7 +52,7 @@ Ikuti langkah berikut untuk memulai aplikasi web:
 
 1. Buka Terminal (CMD / PowerShell / VS Code Terminal).
 2. Arahkan direktori ke folder proyek ini.
-   Contoh: cd Documents/KodinganYedhit/TBC_CliSAT_Project
+   Contoh: cd ../KodinganYedhit
 3. Jalankan perintah berikut:
    >> python web_app/app.py
 4. Tunggu hingga muncul pesan: "Running on http://127.0.0.1:5000"
@@ -113,5 +84,4 @@ Mode B: Cari Online (API)
 - Jika muncul "ModuleNotFoundError", pastikan semua library sudah diinstall.
 - Jika gambar grafik tidak muncul, pastikan folder 'web_app/static' ada.
 - Jika koneksi API gagal, cek koneksi internet Anda atau situs STRING-DB.org.
-
 ========================================================================

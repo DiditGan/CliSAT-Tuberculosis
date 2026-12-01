@@ -8,31 +8,34 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
-        /* IMPLEMENTASI WARNA 60-30-10 */
+        /* Mematikan seluruh animasi secara paksa */
+        * {
+            transition: none !important;
+            animation: none !important;
+        }
+        
         :root {
-            --color-60-bg: #f4f7f6; /* 60% Dominan */
+            --color-60-bg: #f4f7f6;
             --color-60-card: #ffffff;
-            --color-30-main: #1e3c72; /* 30% Sekunder */
-            --color-10-accent: #e63946; /* 10% Aksen */
+            --color-30-main: #1e3c72;
+            --color-10-accent: #e63946;
         }
         body { background-color: var(--color-60-bg); font-family: 'Segoe UI', Tahoma, sans-serif; color: #333; }
         .hero-header { background-color: var(--color-30-main); color: white; padding: 30px 20px; text-align: center; }
-        
-        /* TABS */
         .nav-tabs { border-bottom: 2px solid var(--color-30-main); }
         .nav-tabs .nav-link { font-weight: bold; color: var(--color-30-main); border: none; border-radius: 10px 10px 0 0; margin-right: 5px; background: #e9ecef;}
         .nav-tabs .nav-link.active { color: white; background-color: var(--color-30-main); border: none; }
-        
-        /* CARDS & BUTTONS */
         .card-custom { background: var(--color-60-card); border: none; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; }
         .btn-accent { background-color: var(--color-10-accent); color: white; border: none; }
         .btn-accent:hover { background-color: #c42d39; color: white; }
         .text-accent { color: var(--color-10-accent) !important; }
         .text-main { color: var(--color-30-main) !important; }
-        
-        /* GRAPH CONTAINERS (Revisi 2) */
         .graph-container { width: 100%; height: 600px; border: 2px solid #e9ecef; border-radius: 10px; overflow: hidden; background: #fff; }
         .img-string { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+        
+        /* Kustomisasi Slider */
+        .slider-container { background: #f8f9fa; border-left: 5px solid var(--color-10-accent); padding: 20px; border-radius: 8px; }
+        .form-range::-webkit-slider-thumb { background: var(--color-10-accent); }
     </style>
 </head>
 <body>
@@ -42,6 +45,29 @@
     </div>
 
     <div class="container-fluid px-4 mb-5">
+        
+        <div class="card card-custom p-4 mb-4 slider-container">
+            <form action="/run_custom_clisat" method="POST">
+                <input type="hidden" name="temp_file" value="{{ temp_file }}">
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <h5 class="fw-bold text-main mb-0"><i class="bi bi-sliders me-2"></i>Eksplorasi Parameter</h5>
+                        <small class="text-muted">Uji dengan nilai bebas</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="customThreshold" class="form-label fw-bold">Geser Nilai Confidence Score (0.1 - 1.0)</label>
+                        <input type="range" class="form-range" min="0.1" max="1.0" step="0.1" id="customThreshold" name="custom_threshold" value="0.5" oninput="document.getElementById('sliderVal').innerText = this.value">
+                        <div class="text-center mt-2">
+                            <span class="badge bg-danger fs-5" id="sliderVal">0.5</span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <button type="submit" class="btn btn-accent btn-lg w-100 fw-bold"><i class="bi bi-play-fill me-1"></i> Jalankan Analisis</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
         <ul class="nav nav-tabs nav-fill mb-4 shadow-sm" id="resultTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#preview" type="button"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Preview Data Input</button>
@@ -49,7 +75,7 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#overview" type="button"><i class="bi bi-bar-chart-line me-1"></i> Overview Komparasi</button>
             </li>
-            {% for label in ['Medium', 'High', 'Highest'] %}
+            {% for label in ['Medium', 'High', 'Highest', 'Kustom'] %}
             {% if label in results %}
             <li class="nav-item" role="presentation">
                 <button class="nav-link" data-bs-toggle="tab" data-bs-target="#{{ label }}" type="button">Skenario {{ label }}</button>
@@ -59,8 +85,7 @@
         </ul>
 
         <div class="tab-content">
-            
-            <div class="tab-pane fade show active" id="preview">
+            <div class="tab-pane show active" id="preview">
                 <div class="card card-custom p-4">
                     <h4 class="fw-bold text-main border-bottom pb-2 mb-4">Preview Data Interaksi (Sumber: STRING DB)</h4>
                     <p class="text-muted">Berikut adalah cuplikan raw data jaringan protein yang menjadi dasar perhitungan algoritma CliSAT.</p>
@@ -83,7 +108,7 @@
                 </div>
             </div>
 
-            <div class="tab-pane fade" id="overview">
+            <div class="tab-pane" id="overview">
                 <div class="row">
                     <div class="col-12 mb-4">
                         <div class="card card-custom p-4">
@@ -125,8 +150,7 @@
             </div>
 
             {% for label, data in results.items() %}
-            <div class="tab-pane fade" id="{{ label }}">
-                
+            <div class="tab-pane" id="{{ label }}">
                 <div class="row text-center mb-4">
                     <div class="col-md-3">
                         <div class="card card-custom p-3">
@@ -186,7 +210,7 @@
                     <textarea class="form-control bg-light text-accent fw-bold" rows="2" readonly style="font-family: monospace; font-size: 1.1rem;">{{ ', '.join(data.clique_members) }}</textarea>
                 </div>
 
-                <div class="modal fade" id="zoom-string-{{label}}" tabindex="-1" aria-hidden="true">
+                <div class="modal" id="zoom-string-{{label}}" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog modal-fullscreen p-4">
                         <div class="modal-content bg-dark">
                             <div class="modal-header border-secondary">
@@ -204,8 +228,9 @@
             {% endfor %}
         </div>
         
-        <div class="text-center mt-4 mb-5">
-            <a href="/" class="btn btn-outline-dark btn-lg px-5 shadow-sm"><i class="bi bi-arrow-repeat me-2"></i>Mulai Analisis Baru</a>
+        <div class="d-flex justify-content-center gap-3 mt-4 mb-5">
+            <a href="/" class="btn btn-outline-dark btn-lg px-4 shadow-sm"><i class="bi bi-arrow-repeat me-2"></i>Analisis Baru</a>
+            <a href="/evaluation" class="btn btn-success btn-lg px-4 shadow-sm"><i class="bi bi-shield-check me-2"></i>Lihat Laporan Evaluasi Struktural</a>
         </div>
     </div>
 
